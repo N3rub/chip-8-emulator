@@ -50,12 +50,26 @@ namespace app {
         std::array<uint32_t, VIDEO_WIDTH * VIDEO_HEIGHT> video;
         std::array<uint8_t, 4 * 1024> ram;
 
+        typedef void (C8::*function_ptr)();
+        std::array<function_ptr, 0xFu + 1> table;
+        std::array<function_ptr, 0xEu + 1> table0;
+        std::array<function_ptr, 0xEu + 1> table8;
+        std::array<function_ptr, 0xEu + 1> tableE;
+        std::array<function_ptr, 0x65u + 1> tableF;
     public:
         C8();
 
         ~C8() = default;
 
         void load_rom(const char *rom_file);
+
+        void cycle();
+
+        void op_unk();
+        void Table0();
+        void Table8();
+        void TableE();
+        void TableF();
 
         // --- Inline Functions to Extract Opcode Fields ---
         // We define constants for masks and offsets
