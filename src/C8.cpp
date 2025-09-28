@@ -82,7 +82,7 @@ namespace app {
             file.seekg(0, std::ios::beg);
             file.read(reinterpret_cast<std::istream::char_type *>(buffer), file_size);
             file.close();
-            for (uint32_t i = 0; i < file_size;) {
+            for (uint32_t i = 0; i < file_size; ++i) {
                 ram[RAM_START_ADDRESS + i] = buffer[i];
             }
             delete[] buffer;
@@ -143,7 +143,7 @@ namespace app {
         // 1. Extract the lower 8 bits (last byte) of the opcode.
         // 2. Use this byte value as an index into the 'tableF' array of function pointers.
         // 3. Call the corresponding specific instruction handler function (e.g., OP_Fx07, OP_Fx0A, ..., OP_Fx65).
-        ((this)->*(tableF[get_nibble()]))();
+        ((this)->*(tableF[get_n()]))();
     }
 
     //
@@ -166,7 +166,7 @@ namespace app {
 
     void C8::op_2nnn() {
         const uint16_t address = opcode & 0x0FFFu;
-        stack[program_counter] = program_counter;
+        stack[stack_pointer] = program_counter;
         ++stack_pointer;
         program_counter = address;
     }
@@ -182,7 +182,7 @@ namespace app {
     void C8::op_4xkk() {
         const uint8_t Vx = get_x();
         const uint8_t byte = get_kk();
-        if (registers[Vx] == byte) {
+        if (registers[Vx] != byte) {
             program_counter += 2;
         }
     }
@@ -248,7 +248,7 @@ namespace app {
 
     void C8::op_8xy6() {
         const uint8_t Vx = get_x();
-        reg.Rf = registers[Vx] & 0x1u;
+        reg.Rf = (registers[Vx] & 0x1u);
         registers[Vx] >>= 1;
     }
 
@@ -261,9 +261,8 @@ namespace app {
 
     void C8::op_8xyE() {
         const uint8_t Vx = get_x();
-        const uint8_t Vy = get_y();
-        reg.Rf = registers[Vx] < registers[Vy];
-        registers[Vx] = registers[Vx] - registers[Vy];
+        reg.Rf = registers[Vx] & 0x80u >> 7u;
+        registers[Vx] <<= 1;
     }
 
     void C8::op_9xy0() {
@@ -394,18 +393,18 @@ namespace app {
     void C8::op_Fx29() {
         const uint8_t Vx = get_x();
         const uint8_t digit = registers[Vx];
-        index += FONTSET_START_ADDRESS + FONT_WIDTH * digit;
+        index += FONTSET_START_ADDRESS + (FONT_WIDTH * digit);
     }
 
     void C8::op_Fx33() {
         const uint8_t Vx = get_x();
         uint8_t value = registers[Vx];
 
-        ram[index + 2] = value & 10;
+        ram[index + 2] = value % 10;
         value /= 10;
-        ram[index + 1] = value & 10;
+        ram[index + 1] = value % 10;
         value /= 10;
-        ram[index] = value & 10;
+        ram[index] = value % 10;
     }
 
     void C8::op_Fx55() {

@@ -84,7 +84,7 @@ namespace app {
          * @return The 12-bit address value (0x000 to 0xFFF).
          */
         [[nodiscard]] inline uint16_t get_nnn() const {
-            return opcode & 0x0FFF;
+            return opcode & 0x0FFFu;
         }
 
         /**
@@ -93,7 +93,7 @@ namespace app {
          * @return The 8-bit immediate value (0x00 to 0xFF).
          */
         [[nodiscard]] inline uint8_t get_n() const {
-            return opcode & 0x00FF;
+            return opcode & 0x00FFu;
         }
 
         /**
@@ -102,7 +102,7 @@ namespace app {
          * @return The least 4-bits.
          */
         [[nodiscard]] inline uint8_t get_nibble() const {
-            return opcode & 0x000F;
+            return opcode & 0x000Fu;
         }
 
         /**
@@ -111,7 +111,7 @@ namespace app {
          * @return The register index x (0x0 to 0xF, corresponding to V0-VF).
          */
         [[nodiscard]] inline uint8_t get_x() const {
-            return (opcode & 0x0F00) >> 8;
+            return (opcode & 0x0F00u) >> 8u;
         }
 
         /**
@@ -121,7 +121,7 @@ namespace app {
          * @return The register index y (0x0 to 0xF, corresponding to V0-VF).
          */
         [[nodiscard]] inline uint8_t get_y() const {
-            return (opcode & 0x00F0) >> 4;
+            return (opcode & 0x00F0u) >> 4u;
         }
 
         /**
@@ -141,7 +141,7 @@ namespace app {
          * @return The high 4-bit opcode value (0x0 to 0xF).
          */
         [[nodiscard]] inline uint8_t get_opcode_high() const {
-            return (opcode & 0xF000) >> 12;
+            return (opcode & 0xF000u) >> 12u;
         }
 
         // --- CHIP-8 INSTRUCTION IMPLEMENTATIONS ---
