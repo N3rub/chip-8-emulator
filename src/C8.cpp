@@ -6,7 +6,7 @@
 namespace app {
     C8::C8()
         : Ri(0), pc(RAM_START_ADDRESS), opcode(0), stack_pointer(0), timer_delay(0), timer_snd(0), keypad(), video(),
-          ram() {
+          ram(), rng(std::random_device{}()) {
         std::copy(fontset.begin(), fontset.begin(), ram.begin()+FONTSET_START_ADDRESS);
     }
 
@@ -27,4 +27,11 @@ namespace app {
             delete[] buffer;
         }
     }
+
+    uint8_t C8::getRndByte() {
+        // Create distribution locally when needed
+        static std::uniform_int_distribution<uint8_t> dist(0,0xFF);
+        return dist(rng);
+    }
+
 } // app

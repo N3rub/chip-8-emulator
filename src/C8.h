@@ -1,6 +1,7 @@
 #pragma once
 #include <array>
 #include <cstdint>
+#include <random>
 
 namespace app {
     class C8 {
@@ -52,5 +53,9 @@ namespace app {
         void load_rom(const char *rom_file);
 
     private:
+        std::mt19937 rng;
+
+    private:
+        uint8_t getRndByte();
     };
 } // app
